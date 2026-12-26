@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Prompt Builder Studio by Digital Creator Lab: crea prompt in inglese per immagini e video AI. Gratis, offline, IT/EN." />
+<link rel="icon" href="data:," />
+<title>Prompt Builder Studio — Digital Creator Lab</title>
+<style>
+  :root{
+    --ink:#14202e; --ink2:#43536a; --paper:#ffffff; --wash:#fff7ef; --wash2:#f2f8f3;
+    --orange:#f06414; --orange-d:#c74e08; --orange-soft:#ffe9d9;
+    --green:#15803d; --green-d:#116b33; --green-soft:#dcf2e3;
+    --line:#d9e1ea; --red:#c81e1e; --radius:16px;
+    --shadow:0 10px 28px rgba(20,32,46,.10);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.45;
+    padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:900px){body{padding-bottom:0}}
+  button,select,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+    outline:3px solid rgba(240,100,20,.45);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-bottom:3px solid var(--ink)}
+  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-size:22px}
+  .mark b{color:var(--orange);font-weight:900}
+  h1{font-size:19px;margin:0;letter-spacing:-.02em;line-height:1.1}
+  .sub{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:2px}
+  .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .lang{display:inline-flex;border:2px solid var(--ink);border-radius:11px;padding:2px;background:var(--wash)}
+  .lang button{min-height:36px;min-width:44px;border:0;border-radius:8px;background:transparent;
+    font-weight:800;font-size:13px;color:var(--ink2);padding:6px 12px}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+    padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);
+    font-weight:800;font-size:14px;text-decoration:none;transition:transform .08s,background .15s,color .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-guide{border-color:var(--orange);background:var(--orange-soft);color:var(--orange-d)}
+  .btn-guide:hover{background:var(--orange);color:#fff}
+  .btn-reset{border-color:var(--red);background:var(--red);color:#fff}
+  .btn-reset:hover{background:#a31515}
+  .btn-orange{border-color:var(--orange);background:var(--orange);color:#fff}
+  .btn-orange:hover{background:var(--orange-d)}
+  .btn-green{border-color:var(--green);background:var(--green);color:#fff}
+  .btn-green:hover{background:var(--green-d)}
+  .btn-ink{background:var(--ink);color:#fff}
+  .btn-ink:hover{background:#24344a}
+
+  /* Stella guide */
+  .stella{display:flex;gap:14px;align-items:center;margin:20px 0 4px;padding:16px;
+    background:linear-gradient(120deg,var(--wash),var(--wash2));border:2px solid var(--ink);
+    border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
+  .avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 32% 28%,#ffe3b3,#f5b84c 55%,#e08a1e);
+    border:3px solid var(--ink);color:#5b3403;font-weight:900;font-size:27px;line-height:1;position:relative}
+  .avatar::after{content:"✦";position:absolute;right:-4px;top:-8px;font-size:20px;color:var(--green)}
+  .stella h2{margin:0;font-size:17px}
+  .stella p{margin:3px 0 0;color:var(--ink2);font-size:14px;max-width:65ch}
+  .stella .who{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--orange-d)}
+
+  main{padding:18px 0 8px}
+  .grid{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+  @media(min-width:960px){.grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+    .side{position:sticky;top:86px}}
+  .stack{display:grid;gap:16px}
+  section.card{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:18px}
+  section.card.strong{border-color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+  section.card.video-only{background:var(--wash);border-color:var(--orange)}
+  .card h2,.card h3{margin:0;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink);margin-right:8px}
+  .dot.o{background:var(--orange)} .dot.g{background:var(--green)}
+  .hint{font-size:12px;font-weight:700;color:var(--ink2)}
+  .badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:var(--orange-soft);color:var(--orange-d);border:1px solid #f6c39a}
+  .badge.green{background:var(--green-soft);color:var(--green-d);border-color:#a9dcbb}
+  label.field{display:block;font-size:13px;font-weight:800;margin:0 0 6px}
+  select,input[type="text"],textarea{width:100%;border:2px solid var(--line);border-radius:12px;
+    background:#fff;color:var(--ink);padding:12px 14px;min-height:48px;font-size:15px}
+  select:hover,input[type="text"]:hover,textarea:hover{border-color:#b7c4d4}
+  select:focus,input[type="text"]:focus,textarea:focus{border-color:var(--ink);outline:none;
+    box-shadow:0 0 0 3px rgba(240,100,20,.25)}
+  textarea{resize:vertical;min-height:86px}
+  .small{font-size:13px;color:var(--ink2);margin:8px 0 0}
+  .two{display:grid;gap:14px}
+  @media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+
+  .modebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    background:var(--wash2);border:2px solid var(--ink);border-radius:var(--radius);padding:14px 16px}
+  .mode-toggle{display:inline-flex;border:2px solid var(--ink);border-radius:13px;padding:3px;background:#fff}
+  .mode-toggle button{min-height:44px;border:0;border-radius:10px;background:transparent;
+    font-weight:800;font-size:14px;color:var(--ink2);padding:9px 18px}
+  .mode-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .mode-label{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin-right:4px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{min-height:44px;padding:9px 15px;border-radius:12px;border:2px solid var(--line);
+    background:#fff;color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+  .chip:hover{border-color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff;
+    box-shadow:0 4px 12px rgba(240,100,20,.30)}
+  .chip small{display:block;font-size:11px;font-weight:700;opacity:.85}
+  .chip .ratio-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800}
+  label.chip{cursor:pointer}
+  label.chip input{width:18px;height:18px;accent-color:var(--green);margin:0}
+  label.chip:has(input:checked){background:var(--green);border-color:var(--green);color:#fff;
+    box-shadow:0 4px 12px rgba(21,128,61,.28)}
+  label.chip:has(input:checked) input{accent-color:#fff}
+
+  .checkline{display:flex;align-items:center;gap:11px;min-height:44px;cursor:pointer;font-weight:800;font-size:14px}
+  .checkline input{width:22px;height:22px;accent-color:var(--ink);flex:0 0 22px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* Output */
+  .output{border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:6px 6px 0 var(--ink);background:#fff}
+  .output-head{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;
+    justify-content:space-between;gap:10px}
+  .output-head h2{margin:0;font-size:14px;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+  .live{width:10px;height:10px;border-radius:50%;background:#4ade80;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media(prefers-reduced-motion:reduce){.live{animation:none}html{scroll-behavior:auto}}
+  .chars{font-size:12px;color:#c7d2e0}
+  .formats{display:flex;gap:7px;padding:11px 14px;background:var(--wash);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .formats button{min-height:40px;padding:8px 14px;border-radius:10px;border:2px solid transparent;
+    background:transparent;font-weight:800;font-size:13px;color:var(--ink2)}
+  .formats button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .output-body{padding:18px;display:grid;gap:14px}
+  .prompt-box{background:#f7fafc;border:2px solid var(--line);border-radius:14px;padding:16px;min-height:132px}
+  .prompt-box p{margin:0;font-size:14.5px;line-height:1.65;overflow-wrap:anywhere;user-select:all}
+  .actions{display:grid;gap:10px}
+  @media(min-width:520px){.actions.two-col{grid-template-columns:1fr 1fr}}
+  .fallback{border:2px dashed var(--orange);background:var(--wash);border-radius:14px;padding:14px}
+  .fallback p{margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--orange-d)}
+  .fallback textarea{min-height:96px;font-size:13.5px}
+  [hidden]{display:none !important}
+
+  .preset-row{display:flex;gap:9px}
+  .preset-row input{flex:1;min-width:0}
+  .preset-list{display:grid;gap:9px;margin-top:14px;max-height:300px;overflow:auto;padding-right:2px}
+  .preset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;
+    border:1.5px solid var(--line);border-radius:13px;background:#fbfcfe}
+  .preset .name{font-weight:800;font-size:14px;overflow-wrap:anywhere}
+  .preset .meta{font-size:11.5px;color:var(--ink2);margin-top:1px}
+  .preset .ops{display:flex;gap:7px;flex:0 0 auto}
+  .mini{min-height:40px;padding:8px 13px;border-radius:10px;border:2px solid var(--ink);
+    background:var(--ink);color:#fff;font-weight:800;font-size:12.5px}
+  .mini.del{background:#fff;color:var(--red);border-color:#f0b9b9}
+  .mini.del:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .empty{border:2px dashed var(--line);border-radius:13px;padding:16px;text-align:center;
+    color:var(--ink2);font-size:13.5px;margin:0}
+  .warn{border:2px solid #f0b9b9;background:#fdf1f1;color:#8f1616;border-radius:13px;
+    padding:12px 14px;font-size:13.5px;font-weight:700;margin-top:12px}
+
+  footer{border-top:3px solid var(--ink);background:var(--wash);margin-top:34px}
+  .foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 0 26px}
+  .foot b{font-size:15px}
+  .foot p{margin:3px 0 0;color:var(--ink2);font-size:13px}
+  .social{display:flex;gap:9px;flex-wrap:wrap}
+  .social a{min-height:44px}
+
+  /* Bottom bar (phone) */
+  .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);
+    border-top:2px solid var(--ink);display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;
+    padding:9px 12px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottombar button{min-height:48px;border-radius:12px;border:2px solid var(--ink);background:#fff;
+    font-weight:800;font-size:14px;color:var(--ink)}
+  .bottombar .go{background:var(--green);border-color:var(--green);color:#fff}
+  .bottombar .rst{background:var(--red);border-color:var(--red);color:#fff}
+  @media(min-width:900px){.bottombar{display:none}}
+
+  /* Modal + toast */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(20,32,46,.62);display:grid;place-items:center;padding:16px}
+  .modal-card{background:#fff;border:2px solid var(--ink);border-radius:20px;max-width:680px;width:100%;
+    max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:8px 8px 0 rgba(20,32,46,.55)}
+  .modal-head{background:var(--ink);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .modal-head h2{margin:0;font-size:17px}
+  .x{width:40px;height:40px;flex:0 0 40px;border-radius:10px;border:0;background:#2a3a50;color:#fff;font-size:17px;font-weight:800}
+  .modal-body{padding:20px;overflow:auto;font-size:14.5px;color:#2c3a4d;display:grid;gap:18px}
+  .modal-body h3{margin:0 0 7px;color:var(--ink);font-size:15px}
+  .modal-body p,.modal-body li{margin:0}
+  .modal-body ul,.modal-body ol{margin:0;padding-left:20px;display:grid;gap:5px}
+  .guide-box{background:var(--wash);border:1.5px solid #f6c39a;border-radius:14px;padding:15px}
+  .modal-foot{padding:14px 20px;border-top:1px solid var(--line);background:#fbfcfe;display:flex;justify-content:flex-end}
+  .toast{position:fixed;left:50%;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;font-weight:800;font-size:14px;
+    padding:12px 20px;border-radius:13px;box-shadow:var(--shadow);max-width:calc(100vw - 32px);text-align:center}
+  @media(min-width:900px){.toast{bottom:26px}}
+</style>
+</head>
+<body id="top">
+
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">✦<b></b></div>
+      <div>
+        <h1>Prompt Builder Studio</h1>
+        <div class="sub" id="ui-subtitle">Digital Creator Lab • Immagini e Video AI</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      <div class="lang" role="group" aria-label="Lingua / Language">
+        <button type="button" id="btn-lang-it" aria-pressed="true">IT</button>
+        <button type="button" id="btn-lang-en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="btn btn-guide" id="btn-guide">? <span id="ui-guide">Guida utente</span></button>
+      <button type="button" class="btn btn-reset" id="btn-reset-top">↺ <span id="ui-reset">Reset</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stella">
+    <div class="avatar" aria-hidden="true">S</div>
+    <div>
+      <div class="who" id="ui-stella-who">Stella ti guida</div>
+      <h2 id="ui-stella-title">Ciao, sono Stella!</h2>
+      <p id="ui-stella-text">Scrivi la tua idea, scegli i blocchi qui sotto e io ti preparo il prompt in inglese, pronto da copiare nella tua AI preferita. Gratis, senza account, anche offline.</p>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid">
+    <div class="stack">
+
+      <div class="modebar">
+        <div>
+          <span class="mode-label" id="ui-mode-label">Modalità:</span>
+          <div class="mode-toggle" role="group" aria-label="Modalità">
+            <button type="button" id="mode-image" aria-pressed="true">🖼 <span id="ui-mode-image">Immagine</span></button>
+            <button type="button" id="mode-video" aria-pressed="false">🎬 <span id="ui-mode-video">Video AI</span></button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-orange" id="btn-random">🎲 <span id="ui-random">Sorprendimi</span></button>
+      </div>
+
+      <section class="card strong">
+        <div class="card-head">
+          <h2><span class="dot o"></span><span id="ui-subject-title">1. Soggetto / idea principale</span></h2>
+          <span class="badge" id="ui-subject-badge">Prompt finale in inglese</span>
+        </div>
+        <label class="field" for="idea-select" id="ui-idea-label">Non sai da dove partire? Scegli un'idea pronta</label>
+        <select id="idea-select"></select>
+        <div style="height:14px"></div>
+        <label class="field" for="subject-input" id="ui-subject-label">Oppure scrivi la tua idea (in inglese funziona meglio)</label>
+        <textarea id="subject-input" rows="3"></textarea>
+        <p class="small" id="ui-subject-hint">Descrivi chi o cosa appare, l'azione e l'ambientazione. Stile, luce e formato li aggiungi con i blocchi qui sotto.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="dot"></span><span id="ui-look-title">2. Stile, luce e inquadratura</span></h2>
+          <span class="hint" id="ui-look-hint">Un menu alla volta, in ordine</span>
+        </div>
+        <div class="two">
+          <div>
+            <label class="field" for="sel-style" id="ui-style-label">Stile visivo</label>
+            <select id="sel-style"></select>
+          </div>
+          <div>
+            <label class="field" for="sel-lighting" id="ui-lighting-label">Luce e illuminazione</label>
+            <select id="sel-lighting"></select>
+          </div>
+          <div>
+            <label class="field" for="sel-camera" id="ui-camera-label">Inquadratura e camera</label>
+            <select id="sel-camera"></select>
+          </div>
+          <div>
+            <label class="field" for="sel-mood" id="ui-mood-label">Atmosfera / mood</label>
+            <select id="sel-mood"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card video-only" id="section-motion" hidden>
+        <div class="card-head">
+          <h2><span class="dot o"></span><span id="ui-motion-title">Movimento camera (solo video)</span></h2>
+          <span class="badge">VIDEO AI</span>
+        </div>
+        <label class="field" for="sel-motion" id="ui-motion-label">Come si muove la camera?</label>
+        <select id="sel-motion"></select>
+        <p class="small" id="ui-motion-hint">In modalità Video il prompt mette il movimento in primo piano: è quello che conta per Runway, Kling, Veo e simili.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="dot o"></span><span id="ui-ratio-title">3. Formato (aspect ratio)</span></h2>
+        </div>
+        <div class="chips" id="grid-ratio" role="group" aria-label="Formato"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="dot g"></span><span id="ui-quality-title">4. Potenziatori qualità</span></h2>
+          <span class="badge green" id="ui-quality-badge">Puoi sceglierne più di uno</span>
+        </div>
+        <div class="chips" id="grid-quality"></div>
+      </section>
+
+      <section class="card">
+        <label class="checkline" for="negative-toggle">
+          <input type="checkbox" id="negative-toggle" checked />
+          <span id="ui-neg-label">Negative prompt — cosa evitare</span>
+        </label>
+        <div id="negative-wrap" style="margin-top:10px">
+          <input type="text" id="negative-input" class="mono"
+                 value="blurry, watermark, distorted hands, low quality, text, extra fingers, oversaturated" />
+          <p class="small" id="ui-neg-hint">Da incollare nel campo "negative prompt" se la tua AI ce l'ha. Puoi modificarlo.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="stack side">
+      <section class="output" id="output-panel">
+        <div class="output-head">
+          <h2><span class="live" aria-hidden="true"></span><span id="ui-output-title">Prompt pronto — inglese</span></h2>
+          <span class="chars mono" id="ui-chars">0</span>
+        </div>
+        <div class="formats" role="group" aria-label="Formato di uscita">
+          <button type="button" id="fmt-universal" aria-pressed="true">Universal</button>
+          <button type="button" id="fmt-midjourney" aria-pressed="false">Midjourney (--ar)</button>
+          <button type="button" id="fmt-video" aria-pressed="false">Video Focus</button>
+        </div>
+        <div class="output-body">
+          <div class="prompt-box"><p class="mono" id="prompt-output"></p></div>
+
+          <div class="fallback" id="copy-fallback" hidden>
+            <p id="ui-fallback-text">La copia automatica è bloccata dal browser: il testo qui sotto è già selezionato, copialo a mano.</p>
+            <textarea id="fallback-text" class="mono" readonly></textarea>
+          </div>
+
+          <div class="actions two-col">
+            <button type="button" class="btn btn-green" id="btn-copy">📋 <span id="ui-copy">Copia prompt</span></button>
+            <button type="button" class="btn" id="btn-copy-neg">🚫 <span id="ui-copy-neg">Copia negative</span></button>
+            <button type="button" class="btn btn-ink" id="btn-share">↗ <span id="ui-share">Condividi prompt</span></button>
+            <button type="button" class="btn" id="btn-download">⬇ <span id="ui-download">Scarica .txt</span></button>
+          </div>
+          <p class="small" id="ui-output-hint" style="margin:0">Universal va bene per ChatGPT, Gemini, Flux e Ideogram. Midjourney aggiunge --ar. Video Focus è per le AI video.</p>
+        </div>
+      </section>
+
+      <section class="card strong">
+        <div class="card-head">
+          <h2><span class="dot o"></span><span id="ui-presets-title">I miei preset salvati</span></h2>
+          <span class="hint" id="ui-presets-count">0</span>
+        </div>
+        <div class="preset-row">
+          <input type="text" id="preset-name" maxlength="60" />
+          <button type="button" class="btn btn-ink" id="btn-save-preset"><span id="ui-save">Salva</span></button>
+        </div>
+        <div class="warn" id="storage-warn" hidden></div>
+        <div class="preset-list" id="presets-list"></div>
+        <p class="small" id="ui-presets-hint">I preset restano salvati in questo browser, sul tuo telefono o computer. Nessun account, nessun invio online.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b>Digital Creator Lab • <span id="ui-footer-free">Strumento gratuito</span></b>
+      <p id="ui-footer-note">Funziona offline in un singolo file. Seguici per altre app gratuite e le verità senza promesse finte.</p>
+    </div>
+    <nav class="social" aria-label="Digital Creator Lab">
+      <a class="btn" href="https://facebook.com/DigitalCreatorLabIT" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn" href="https://www.tiktok.com/@digital_creatorlab" target="_blank" rel="noopener">TikTok</a>
+      <a class="btn" href="https://www.youtube.com/@digitalcreatorlabIT" target="_blank" rel="noopener">YouTube</a>
+    </nav>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Navigazione rapida">
+  <button type="button" id="btn-home">⌂ <span id="ui-home">Home</span></button>
+  <button type="button" class="go" id="btn-goto-prompt">✓ <span id="ui-goto">Vai al prompt</span></button>
+  <button type="button" class="rst" id="btn-reset-bottom">↺ <span id="ui-reset-2">Reset</span></button>
+</nav>
+
+<div class="modal" id="guide-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="ui-modal-title">Guida utente — Prompt Builder Studio</h2>
+      <button type="button" class="x" id="btn-close-guide" aria-label="Chiudi">✕</button>
+    </div>
+    <div class="modal-body" id="ui-modal-body"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ink" id="btn-close-guide-2"><span id="ui-modal-close">Ho capito</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toast-text"></span></div>
+
+<script>
+"use strict";
+/* Prompt Builder Studio — Digital Creator Lab.
+   Single file, no libraries, no web fonts: works fully offline.
+   Presets live in this browser (localStorage) with a visible fallback. */
+
+var TAGS = {
+  style: [
+    {id:"photorealistic", it:"Fotorealistico", en:"Photorealistic", val:"photorealistic photography"},
+    {id:"cinematic", it:"Cinematografico", en:"Cinematic", val:"cinematic film still"},
+    {id:"ue5", it:"Render 3D (Unreal Engine)", en:"3D render (Unreal Engine)", val:"3D render, Unreal Engine 5"},
+    {id:"vintage", it:"Pellicola vintage 35mm", en:"Vintage 35mm film", val:"vintage 35mm film aesthetic, subtle grain"},
+    {id:"anime", it:"Anime", en:"Anime", val:"high-budget anime illustration style"},
+    {id:"cyberpunk", it:"Cyberpunk", en:"Cyberpunk", val:"cyberpunk sci-fi aesthetic"},
+    {id:"minimalist", it:"Studio minimal", en:"Minimalist studio", val:"minimalist studio editorial look"},
+    {id:"dark_luxury", it:"Dark luxury", en:"Dark luxury", val:"dark luxury aesthetic, sleek matte textures"},
+    {id:"oil_painting", it:"Dipinto a olio", en:"Oil painting", val:"classic oil painting, textured brushstrokes"},
+    {id:"isometric", it:"Isometrico 3D", en:"Isometric 3D", val:"clean isometric 3D diorama"}
+  ],
+  lighting: [
+    {id:"golden_hour", it:"Golden hour (tramonto)", en:"Golden hour", val:"warm golden hour sunlight"},
+    {id:"neon_glow", it:"Luci al neon", en:"Neon glow", val:"vibrant neon glow reflections"},
+    {id:"chiaroscuro", it:"Chiaroscuro moody", en:"Moody chiaroscuro", val:"moody chiaroscuro lighting, deep shadows"},
+    {id:"soft_studio", it:"Luce studio morbida", en:"Soft studio light", val:"soft diffused studio lighting"},
+    {id:"volumetric", it:"Raggi volumetrici", en:"Volumetric rays", val:"volumetric god rays, atmospheric haze"},
+    {id:"rim_light", it:"Rim light drammatica", en:"Dramatic rim light", val:"dramatic rim lighting"},
+    {id:"daylight", it:"Luce naturale", en:"Natural daylight", val:"crisp natural daylight"},
+    {id:"candlelight", it:"Lume di candela", en:"Candlelight", val:"warm flickering candlelight"}
+  ],
+  camera: [
+    {id:"closeup", it:"Primo piano", en:"Close-up", val:"close-up shot"},
+    {id:"macro", it:"Macro estrema", en:"Extreme macro", val:"extreme macro shot"},
+    {id:"wide", it:"Grandangolo", en:"Wide angle", val:"wide angle establishing shot"},
+    {id:"drone", it:"Ripresa drone", en:"Drone aerial view", val:"aerial drone view"},
+    {id:"low_angle", it:"Dal basso", en:"Low angle", val:"dramatic low angle shot"},
+    {id:"ots", it:"Sopra la spalla", en:"Over-the-shoulder", val:"over-the-shoulder perspective"},
+    {id:"portrait_85", it:"Lente 85mm ritratto", en:"85mm portrait lens", val:"shot on 85mm portrait lens"},
+    {id:"bokeh", it:"Sfondo bokeh", en:"Bokeh depth of field", val:"shallow depth of field, creamy bokeh"}
+  ],
+  motion: [
+    {id:"pan_left", it:"Panoramica lenta a sinistra", en:"Slow pan left", val:"slow smooth camera pan left"},
+    {id:"zoom_in", it:"Zoom in fluido", en:"Smooth zoom in", val:"smooth cinematic push-in zoom"},
+    {id:"orbit", it:"Orbit shot intorno al soggetto", en:"Orbit shot", val:"smooth 360 orbit camera movement around the subject"},
+    {id:"tracking", it:"Tracking che segue il soggetto", en:"Tracking follow", val:"dynamic tracking shot following the subject"},
+    {id:"handheld", it:"Camera a mano", en:"Handheld dynamic", val:"subtle handheld dynamic camera movement"},
+    {id:"slowmo", it:"Slow motion 120fps", en:"Slow motion 120fps", val:"ultra smooth slow motion 120fps"},
+    {id:"timelapse", it:"Time-lapse", en:"Time-lapse", val:"accelerated cinematic time-lapse"}
+  ],
+  mood: [
+    {id:"epic", it:"Epico", en:"Epic", val:"epic grand atmosphere"},
+    {id:"cozy", it:"Accogliente", en:"Cozy", val:"warm cozy inviting atmosphere"},
+    {id:"mysterious", it:"Misterioso", en:"Mysterious", val:"mysterious enigmatic mood"},
+    {id:"energetic", it:"Energico", en:"Energetic", val:"high-energy vibrant mood"},
+    {id:"nostalgic", it:"Nostalgico", en:"Nostalgic", val:"nostalgic emotional tone"},
+    {id:"elegant", it:"Elegante", en:"Elegant", val:"sleek refined elegant mood"},
+    {id:"futuristic", it:"Futuristico", en:"Futuristic", val:"futuristic avant-garde atmosphere"},
+    {id:"gritty", it:"Crudo e realistico", en:"Gritty", val:"gritty raw realistic tone"}
+  ],
+  ratio: [
+    {id:"9:16", it:"TikTok / Reels", en:"TikTok / Reels"},
+    {id:"16:9", it:"YouTube / Cinema", en:"YouTube / Cinema"},
+    {id:"1:1", it:"Quadrato", en:"Square"},
+    {id:"4:5", it:"Feed Instagram", en:"Instagram feed"}
+  ],
+  quality: [
+    {id:"8k", it:"Risoluzione 8K", en:"8K resolution", val:"8k resolution"},
+    {id:"detailed", it:"Ultra-dettagliato", en:"Ultra-detailed", val:"ultra-detailed"},
+    {id:"sharp", it:"Messa a fuoco nitida", en:"Sharp focus", val:"sharp focus"},
+    {id:"masterpiece", it:"Masterpiece", en:"Masterpiece", val:"masterpiece"},
+    {id:"textures", it:"Texture iperrealistiche", en:"Hyperrealistic textures", val:"hyperrealistic textures"},
+    {id:"color_graded", it:"Color grading pro", en:"Professional color grading", val:"professional color grading"},
+    {id:"raw", it:"Foto raw naturale", en:"Raw photo look", val:"raw unedited photo look"}
+  ]
+};
+
+var IDEAS = [
+  {it:"Barista futuristico con cocktail luminosi", en:"Futuristic barista with glowing cocktails",
+   val:"A futuristic barista making glowing cocktails in a neon lounge"},
+  {it:"Biblioteca antica dentro un albero gigante", en:"Ancient library inside a giant tree",
+   val:"An ancient mossy library hidden inside a giant tree with floating lanterns"},
+  {it:"Auto sportiva nera in una Tokyo bagnata di notte", en:"Black sports car in rainy Tokyo at night",
+   val:"A sleek matte-black electric sports car parked on a wet Tokyo street at night"},
+  {it:"Baita di legno nelle Alpi innevate", en:"Wooden cabin in the snowy Alps",
+   val:"A cozy wooden cabin in the snowy Italian Alps with smoke rising from the chimney"},
+  {it:"Astronauta su una spiaggia aliena luminosa", en:"Astronaut on a glowing alien beach",
+   val:"An astronaut standing on a bioluminescent alien beach looking at ringed planets"},
+  {it:"Orologiaio minuscolo con farfalla meccanica", en:"Tiny watchmaker with a clockwork butterfly",
+   val:"A tiny mechanical watchmaker repairing a golden clockwork butterfly"},
+  {it:"Chef di strada con ramen fumante", en:"Street chef with steaming ramen",
+   val:"A street chef flipping steaming ramen noodles under warm paper lanterns"},
+  {it:"Cocktail scenografico su bancone elegante", en:"Scenic cocktail on an elegant bar counter",
+   val:"A scenic signature cocktail in a stemmed glass on an elegant bar counter, fresh garnish, soft reflections"}
+];
+
+var UI = {
+  it: {
+    subtitle:"Digital Creator Lab • Immagini e Video AI", guide:"Guida utente", reset:"Reset",
+    stellaWho:"Stella ti guida", stellaTitle:"Ciao, sono Stella!",
+    stellaText:"Scrivi la tua idea, scegli i blocchi qui sotto e io ti preparo il prompt in inglese, pronto da copiare nella tua AI preferita. Gratis, senza account, anche offline.",
+    stellaVideo:"Modalità Video AI attiva: scegli anche il movimento camera, è la parte che fa la differenza nei video.",
+    modeLabel:"Modalità:", modeImage:"Immagine", modeVideo:"Video AI", random:"Sorprendimi",
+    subjectTitle:"1. Soggetto / idea principale", subjectBadge:"Prompt finale in inglese",
+    ideaLabel:"Non sai da dove partire? Scegli un'idea pronta", ideaNone:"— Scegli un'idea pronta (facoltativo) —",
+    subjectLabel:"Oppure scrivi la tua idea (in inglese funziona meglio)",
+    subjectPlaceholder:"Es: A futuristic barista making glowing cocktails in a neon lounge...",
+    subjectHint:"Descrivi chi o cosa appare, l'azione e l'ambientazione. Stile, luce e formato li aggiungi con i blocchi qui sotto.",
+    lookTitle:"2. Stile, luce e inquadratura", lookHint:"Un menu alla volta, in ordine",
+    style:"Stile visivo", lighting:"Luce e illuminazione", camera:"Inquadratura e camera", mood:"Atmosfera / mood",
+    none:"— Nessuno —",
+    motionTitle:"Movimento camera (solo video)", motionLabel:"Come si muove la camera?",
+    motionHint:"In modalità Video il prompt mette il movimento in primo piano: è quello che conta per Runway, Kling, Veo e simili.",
+    ratioTitle:"3. Formato (aspect ratio)", qualityTitle:"4. Potenziatori qualità",
+    qualityBadge:"Puoi sceglierne più di uno",
+    negLabel:"Negative prompt — cosa evitare",
+    negHint:"Da incollare nel campo \"negative prompt\" se la tua AI ce l'ha. Puoi modificarlo.",
+    outputTitle:"Prompt pronto — inglese", chars:"caratteri",
+    copy:"Copia prompt", copied:"Copiato!", copyNeg:"Copia negative",
+    share:"Condividi prompt", download:"Scarica .txt",
+    outputHint:"Universal va bene per ChatGPT, Gemini, Flux e Ideogram. Midjourney aggiunge --ar. Video Focus è per le AI video.",
+    fallback:"La copia automatica è bloccata dal browser: il testo qui sotto è già selezionato, copialo a mano.",
+    shareBox:"Ecco il prompt completo, già selezionato: copialo e incollalo dove vuoi.",
+    presetsTitle:"I miei preset salvati", presetPlaceholder:"Nome del preset (es. Reel cyberpunk)...",
+    save:"Salva", load:"Carica", del:"Elimina",
+    emptyPresets:"Nessun preset salvato. Crea una combinazione che ti piace, dalle un nome e salvala qui per riusarla quando vuoi.",
+    presetsHint:"I preset restano salvati in questo browser, sul tuo telefono o computer. Nessun account, nessun invio online.",
+    storageWarn:"Attenzione: questo browser blocca il salvataggio locale. I preset restano solo finché la pagina è aperta: scarica il prompt in .txt per non perderlo.",
+    footerFree:"Strumento gratuito",
+    footerNote:"Funziona offline in un singolo file. Seguici per altre app gratuite e le verità senza promesse finte.",
+    home:"Home", goto:"Vai al prompt",
+    modalTitle:"Guida utente — Prompt Builder Studio", modalClose:"Ho capito",
+    emptyPrompt:"Scrivi un soggetto o scegli un'idea pronta: il prompt appare qui, già in inglese.",
+    toastReset:"Tutto resettato: si riparte da zero.", toastRandom:"Nuova idea generata!",
+    toastSaved:"Preset salvato!", toastLoaded:"Preset caricato!", toastDeleted:"Preset eliminato.",
+    toastNeedName:"Prima scrivi un nome per il preset.", toastEmptyNeg:"Il negative prompt è vuoto o disattivato.",
+    toastEmptyPrompt:"Prima crea un prompt: scrivi un soggetto o scegli un'idea.",
+    toastDownloaded:"Prompt scaricato in .txt", toastShared:"Prompt condiviso!",
+    toastShareFallback:"Condivisione non disponibile qui: copia il prompt dal riquadro qui sotto.",
+    modalBody:
+      "<div class='guide-box'><h3>Come funziona, in 3 passi</h3><ol>" +
+      "<li>Scegli la modalità <b>Immagine</b> o <b>Video AI</b> (in Video compare anche il movimento camera).</li>" +
+      "<li>Scegli un'<b>idea pronta</b> oppure scrivi il tuo soggetto. In inglese le AI capiscono meglio, ma le idee pronte sono già tradotte per te.</li>" +
+      "<li>Scegli stile, luce, inquadratura, formato e qualità: il prompt in inglese si compone da solo, pronto da copiare.</li></ol></div>" +
+      "<div><h3>Quale formato di uscita scelgo?</h3><ul>" +
+      "<li><b>Universal:</b> ChatGPT, Gemini, Flux, Ideogram, DALL·E.</li>" +
+      "<li><b>Midjourney (--ar):</b> aggiunge il parametro del formato, es. <span class='mono'>--ar 9:16</span>.</li>" +
+      "<li><b>Video Focus:</b> mette il movimento camera in testa, per Runway, Kling, Veo, Sora e simili.</li></ul></div>" +
+      "<div><h3>Negative prompt</h3><p>È la lista di cose da evitare (sfocato, watermark, mani deformi...). Incollala nel campo apposito se la tua AI ce l'ha; se non ce l'ha, ignorala.</p></div>" +
+      "<div><h3>Preset salvati</h3><p>Salva le combinazioni che ti piacciono (per esempio lo stile del tuo canale) e ricaricale con un tocco. Restano nel tuo browser: nessun account, nessun invio online. Se il browser blocca il salvataggio, l'app te lo dice e puoi scaricare il prompt in .txt.</p></div>" +
+      "<div><h3>Offline vero</h3><p>Questa app è un singolo file senza librerie online: una volta scaricata funziona anche senza connessione. I pulsanti Facebook, TikTok e YouTube sono gli unici che aprono internet.</p></div>"
+  },
+  en: {
+    subtitle:"Digital Creator Lab • AI Image & Video", guide:"User guide", reset:"Reset",
+    stellaWho:"Stella guides you", stellaTitle:"Hi, I'm Stella!",
+    stellaText:"Type your idea, pick the blocks below and I'll build your prompt in English, ready to paste into your favourite AI. Free, no account, works offline.",
+    stellaVideo:"AI Video mode is on: pick a camera movement too, that's what makes the difference in video.",
+    modeLabel:"Mode:", modeImage:"Image", modeVideo:"AI Video", random:"Randomize",
+    subjectTitle:"1. Subject / core idea", subjectBadge:"Final prompt in English",
+    ideaLabel:"Not sure where to start? Pick a ready-made idea", ideaNone:"— Pick a ready-made idea (optional) —",
+    subjectLabel:"Or type your own idea (English works best)",
+    subjectPlaceholder:"E.g. A futuristic barista making glowing cocktails in a neon lounge...",
+    subjectHint:"Describe who or what appears, the action and the setting. Add style, lighting and format with the blocks below.",
+    lookTitle:"2. Style, lighting and framing", lookHint:"One menu at a time, in order",
+    style:"Visual style", lighting:"Lighting", camera:"Camera & framing", mood:"Atmosphere / mood",
+    none:"— None —",
+    motionTitle:"Camera movement (video only)", motionLabel:"How does the camera move?",
+    motionHint:"In Video mode the prompt puts movement first: that's what matters for Runway, Kling, Veo and similar tools.",
+    ratioTitle:"3. Aspect ratio", qualityTitle:"4. Quality boosters",
+    qualityBadge:"You can pick more than one",
+    negLabel:"Negative prompt — what to avoid",
+    negHint:"Paste it into the \"negative prompt\" field if your AI has one. You can edit it.",
+    outputTitle:"Ready prompt — English", chars:"chars",
+    copy:"Copy prompt", copied:"Copied!", copyNeg:"Copy negative",
+    share:"Share prompt", download:"Download .txt",
+    outputHint:"Universal suits ChatGPT, Gemini, Flux and Ideogram. Midjourney adds --ar. Video Focus is for video AIs.",
+    fallback:"Automatic copy is blocked by the browser: the text below is already selected, copy it manually.",
+    shareBox:"Here is the full prompt, already selected: copy it and paste it anywhere.",
+    presetsTitle:"My saved presets", presetPlaceholder:"Preset name (e.g. Cyberpunk reel)...",
+    save:"Save", load:"Load", del:"Delete",
+    emptyPresets:"No saved presets yet. Build a combo you like, name it and save it here to reuse anytime.",
+    presetsHint:"Presets stay saved in this browser, on your phone or computer. No account, nothing sent online.",
+    storageWarn:"Heads up: this browser blocks local saving. Presets last only while the page is open: download the prompt as .txt so you don't lose it.",
+    footerFree:"Free tool",
+    footerNote:"Works offline as a single file. Follow us for more free apps and honest truths, no fake promises.",
+    home:"Home", goto:"Go to prompt",
+    modalTitle:"User guide — Prompt Builder Studio", modalClose:"Got it",
+    emptyPrompt:"Type a subject or pick a ready-made idea: your prompt appears here, already in English.",
+    toastReset:"Everything reset: fresh start.", toastRandom:"Fresh idea generated!",
+    toastSaved:"Preset saved!", toastLoaded:"Preset loaded!", toastDeleted:"Preset deleted.",
+    toastNeedName:"Type a name for the preset first.", toastEmptyNeg:"The negative prompt is empty or switched off.",
+    toastEmptyPrompt:"Build a prompt first: type a subject or pick an idea.",
+    toastDownloaded:"Prompt downloaded as .txt", toastShared:"Prompt shared!",
+    toastShareFallback:"Sharing isn't available here: copy the prompt from the box below.",
+    modalBody:
+      "<div class='guide-box'><h3>How it works, in 3 steps</h3><ol>" +
+      "<li>Choose <b>Image</b> or <b>AI Video</b> mode (Video also shows camera movement).</li>" +
+      "<li>Pick a <b>ready-made idea</b> or type your own subject. AIs understand English best, and the ready-made ideas are already translated for you.</li>" +
+      "<li>Pick style, lighting, framing, format and quality: the English prompt builds itself, ready to copy.</li></ol></div>" +
+      "<div><h3>Which output format?</h3><ul>" +
+      "<li><b>Universal:</b> ChatGPT, Gemini, Flux, Ideogram, DALL·E.</li>" +
+      "<li><b>Midjourney (--ar):</b> appends the format parameter, e.g. <span class='mono'>--ar 9:16</span>.</li>" +
+      "<li><b>Video Focus:</b> puts camera movement first, for Runway, Kling, Veo, Sora and similar tools.</li></ul></div>" +
+      "<div><h3>Negative prompt</h3><p>It's the list of things to avoid (blurry, watermark, distorted hands...). Paste it into the dedicated field if your AI has one; otherwise ignore it.</p></div>" +
+      "<div><h3>Saved presets</h3><p>Save the combos you like (your channel's look, for example) and reload them with one tap. They stay in your browser: no account, nothing sent online. If the browser blocks saving, the app tells you and you can download the prompt as .txt.</p></div>" +
+      "<div><h3>Truly offline</h3><p>This app is a single file with no online libraries: once downloaded it works with no connection. The Facebook, TikTok and YouTube buttons are the only ones that open the internet.</p></div>"
+  }
+};
+
+var DEFAULT_NEGATIVE = "blurry, watermark, distorted hands, low quality, text, extra fingers, oversaturated";
+var STORAGE_KEY = "dcl_prompt_builder_presets_v1";
+
+var state = {
+  lang:"it", mode:"image", format:"universal",
+  style:"cinematic", lighting:"neon_glow", camera:"closeup", mood:"futuristic",
+  motion:"zoom_in", ratio:"9:16", quality:["8k","detailed","sharp"], useNegative:true
+};
+
+/* ---------- storage with honest fallback ---------- */
+var memoryPresets = null; /* used only if localStorage is blocked */
+var storageOK = (function(){
+  try{
+    var k = "__dcl_test__";
+    window.localStorage.setItem(k,"1");
+    window.localStorage.removeItem(k);
+    return true;
+  }catch(e){ return false; }
+})();
+
+function getPresets(){
+  if(!storageOK){ return memoryPresets || []; }
+  try{
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    var list = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(list)) return [];
+    return list.filter(function(p){
+      return p && typeof p.id === "string" && typeof p.name === "string" && p.config && typeof p.config === "object";
+    });
+  }catch(e){ storageOK = false; return memoryPresets || []; }
+}
+function persistPresets(list){
+  if(!storageOK){ memoryPresets = list; return false; }
+  try{
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    return true;
+  }catch(e){
+    storageOK = false; memoryPresets = list; showStorageWarn();
+    return false;
+  }
+}
+function showStorageWarn(){
+  var w = document.getElementById("storage-warn");
+  w.textContent = UI[state.lang].storageWarn;
+  w.hidden = storageOK;
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function t(){ return UI[state.lang]; }
+function findVal(group,id){
+  if(!id) return null;
+  for(var i=0;i<TAGS[group].length;i++){ if(TAGS[group][i].id===id) return TAGS[group][i].val; }
+  return null;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,function(m){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
+  });
+}
+var toastTimer = null;
+function showToast(msg){
+  $("toast-text").textContent = msg;
+  $("toast").hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(function(){ $("toast").hidden = true; }, 2200);
+}
+
+/* ---------- rendering ---------- */
+function fillSelect(id, group, current){
+  var sel = $(id), html = "<option value=''>" + escapeHtml(t().none) + "</option>";
+  TAGS[group].forEach(function(item){
+    html += "<option value='" + item.id + "'" + (item.id===current ? " selected" : "") + ">" +
+            escapeHtml(state.lang==="it" ? item.it : item.en) + "</option>";
+  });
+  sel.innerHTML = html;
+  sel.value = current || "";
+}
+function renderIdeas(){
+  var sel = $("idea-select"), keep = sel.value;
+  var html = "<option value=''>" + escapeHtml(t().ideaNone) + "</option>";
+  IDEAS.forEach(function(idea,i){
+    html += "<option value='" + i + "'>" + escapeHtml(state.lang==="it" ? idea.it : idea.en) + "</option>";
+  });
+  sel.innerHTML = html;
+  sel.value = keep;
+}
+function renderRatio(){
+  $("grid-ratio").innerHTML = TAGS.ratio.map(function(item){
+    var active = state.ratio === item.id;
+    return "<button type='button' class='chip' data-ratio='" + item.id + "' aria-pressed='" + active + "'>" +
+      "<span><span class='ratio-num'>" + item.id + "</span><small>" +
+      escapeHtml(state.lang==="it" ? item.it : item.en) + "</small></span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("grid-ratio").querySelectorAll("[data-ratio]"),function(btn){
+    btn.addEventListener("click",function(){
+      state.ratio = btn.getAttribute("data-ratio");
+      renderRatio(); updateOutput();
+    });
+  });
+}
+function renderQuality(){
+  $("grid-quality").innerHTML = TAGS.quality.map(function(item){
+    var checked = state.quality.indexOf(item.id) !== -1;
+    return "<label class='chip'><input type='checkbox' data-quality='" + item.id + "'" +
+      (checked ? " checked" : "") + " />" +
+      escapeHtml(state.lang==="it" ? item.it : item.en) + "</label>";
+  }).join("");
+  Array.prototype.forEach.call($("grid-quality").querySelectorAll("[data-quality]"),function(box){
+    box.addEventListener("change",function(){
+      var id = box.getAttribute("data-quality");
+      if(box.checked){ if(state.quality.indexOf(id)===-1) state.quality.push(id); }
+      else{ state.quality = state.quality.filter(function(q){ return q!==id; }); }
+      updateOutput();
+    });
+  });
+}
+function renderControls(){
+  fillSelect("sel-style","style",state.style);
+  fillSelect("sel-lighting","lighting",state.lighting);
+  fillSelect("sel-camera","camera",state.camera);
+  fillSelect("sel-mood","mood",state.mood);
+  fillSelect("sel-motion","motion",state.motion);
+  renderIdeas(); renderRatio(); renderQuality();
+}
+
+function applyLanguage(){
+  var x = t();
+  document.documentElement.lang = state.lang;
+  $("ui-subtitle").textContent = x.subtitle;
+  $("ui-guide").textContent = x.guide;
+  $("ui-reset").textContent = x.reset;
+  $("ui-reset-2").textContent = x.reset;
+  $("ui-stella-who").textContent = x.stellaWho;
+  $("ui-stella-title").textContent = x.stellaTitle;
+  $("ui-stella-text").textContent = state.mode==="video" ? x.stellaVideo : x.stellaText;
+  $("ui-mode-label").textContent = x.modeLabel;
+  $("ui-mode-image").textContent = x.modeImage;
+  $("ui-mode-video").textContent = x.modeVideo;
+  $("ui-random").textContent = x.random;
+  $("ui-subject-title").textContent = x.subjectTitle;
+  $("ui-subject-badge").textContent = x.subjectBadge;
+  $("ui-idea-label").textContent = x.ideaLabel;
+  $("ui-subject-label").textContent = x.subjectLabel;
+  $("subject-input").placeholder = x.subjectPlaceholder;
+  $("ui-subject-hint").textContent = x.subjectHint;
+  $("ui-look-title").textContent = x.lookTitle;
+  $("ui-look-hint").textContent = x.lookHint;
+  $("ui-style-label").textContent = x.style;
+  $("ui-lighting-label").textContent = x.lighting;
+  $("ui-camera-label").textContent = x.camera;
+  $("ui-mood-label").textContent = x.mood;
+  $("ui-motion-title").textContent = x.motionTitle;
+  $("ui-motion-label").textContent = x.motionLabel;
+  $("ui-motion-hint").textContent = x.motionHint;
+  $("ui-ratio-title").textContent = x.ratioTitle;
+  $("ui-quality-title").textContent = x.qualityTitle;
+  $("ui-quality-badge").textContent = x.qualityBadge;
+  $("ui-neg-label").textContent = x.negLabel;
+  $("ui-neg-hint").textContent = x.negHint;
+  $("ui-output-title").textContent = x.outputTitle;
+  $("ui-copy").textContent = x.copy;
+  $("ui-copy-neg").textContent = x.copyNeg;
+  $("ui-share").textContent = x.share;
+  $("ui-download").textContent = x.download;
+  $("ui-output-hint").textContent = x.outputHint;
+  $("ui-fallback-text").textContent = x.fallback;
+  $("ui-presets-title").textContent = x.presetsTitle;
+  $("preset-name").placeholder = x.presetPlaceholder;
+  $("ui-save").textContent = x.save;
+  $("ui-presets-hint").textContent = x.presetsHint;
+  $("ui-footer-free").textContent = x.footerFree;
+  $("ui-footer-note").textContent = x.footerNote;
+  $("ui-home").textContent = x.home;
+  $("ui-goto").textContent = x.goto;
+  $("ui-modal-title").textContent = x.modalTitle;
+  $("ui-modal-body").innerHTML = x.modalBody;
+  $("ui-modal-close").textContent = x.modalClose;
+  $("btn-lang-it").setAttribute("aria-pressed", state.lang==="it");
+  $("btn-lang-en").setAttribute("aria-pressed", state.lang==="en");
+  showStorageWarn();
+}
+
+/* ---------- prompt building ---------- */
+function composeOutput(){
+  var subject = $("subject-input").value.trim().replace(/\s+/g," ");
+  var style = findVal("style",state.style);
+  var lighting = findVal("lighting",state.lighting);
+  var camera = findVal("camera",state.camera);
+  var mood = findVal("mood",state.mood);
+  var motion = state.mode==="video" ? findVal("motion",state.motion) : null;
+  var qualities = state.quality.map(function(id){ return findVal("quality",id); }).filter(Boolean);
+  var parts = [];
+
+  if(state.format==="video"){
+    if(motion) parts.push("Camera movement: " + motion);
+    if(subject) parts.push(subject);
+    if(style) parts.push(style);
+    if(camera) parts.push(camera);
+    if(lighting) parts.push(lighting);
+    if(mood) parts.push(mood);
+    if(qualities.length) parts.push(qualities.join(", "));
+    if(!parts.length) return "";
+    return parts.join(". ") + ", " + state.ratio + " aspect ratio";
+  }
+  if(subject) parts.push(subject);
+  if(style) parts.push(style);
+  if(camera) parts.push(camera);
+  if(lighting) parts.push(lighting);
+  if(mood) parts.push(mood);
+  if(motion) parts.push(motion);
+  if(qualities.length) parts.push(qualities.join(", "));
+  if(!parts.length) return "";
+  var prompt = parts.join(", ");
+  if(state.format==="midjourney") prompt += " --ar " + state.ratio;
+  else prompt += ", aspect ratio " + state.ratio;
+  return prompt;
+}
+function updateOutput(){
+  var prompt = composeOutput();
+  $("prompt-output").textContent = prompt || t().emptyPrompt;
+  $("ui-chars").textContent = prompt.length + " " + t().chars;
+}
+
+/* ---------- mode / format ---------- */
+function setMode(mode){
+  state.mode = mode;
+  $("mode-image").setAttribute("aria-pressed", mode==="image");
+  $("mode-video").setAttribute("aria-pressed", mode==="video");
+  $("section-motion").hidden = mode!=="video";
+  $("ui-stella-text").textContent = mode==="video" ? t().stellaVideo : t().stellaText;
+  if(mode==="video" && state.format==="universal") setFormat("video");
+  if(mode==="image" && state.format==="video") setFormat("universal");
+  updateOutput();
+}
+function setFormat(fmt){
+  state.format = fmt;
+  ["universal","midjourney","video"].forEach(function(f){
+    $("fmt-"+f).setAttribute("aria-pressed", f===fmt);
+  });
+  updateOutput();
+}
+
+/* ---------- copy / share / download ---------- */
+function showCopyFallback(text, message){
+  var box = $("copy-fallback"), area = $("fallback-text");
+  $("ui-fallback-text").textContent = message || t().fallback;
+  area.value = text;
+  box.hidden = false;
+  area.focus(); area.select();
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function copyText(text, doneMsg){
+  function fallback(){ showCopyFallback(text); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      $("copy-fallback").hidden = true;
+      showToast(doneMsg);
+    }, fallback);
+  }else{
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed"; area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.focus(); area.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(area);
+    if(ok){ $("copy-fallback").hidden = true; showToast(doneMsg); }
+    else fallback();
+  }
+}
+function copyMain(){
+  var prompt = composeOutput();
+  if(!prompt){ showToast(t().toastEmptyPrompt); return; }
+  copyText(prompt, t().copied);
+  var label = $("ui-copy");
+  label.textContent = t().copied;
+  window.setTimeout(function(){ label.textContent = t().copy; }, 1600);
+}
+function copyNegative(){
+  var neg = $("negative-input").value.trim();
+  if(!state.useNegative || !neg){ showToast(t().toastEmptyNeg); return; }
+  copyText(neg, t().copied);
+}
+function fullText(){
+  var prompt = composeOutput();
+  var neg = state.useNegative ? $("negative-input").value.trim() : "";
+  var text = "PROMPT\n" + prompt;
+  if(neg) text += "\n\nNEGATIVE PROMPT\n" + neg;
+  text += "\n\n— Prompt Builder Studio • Digital Creator Lab";
+  return text;
+}
+function shareOutput(){
+  if(!composeOutput()){ showToast(t().toastEmptyPrompt); return; }
+  var text = fullText();
+  if(navigator.share){
+    navigator.share({title:"Prompt Builder Studio — Digital Creator Lab", text:text}).then(function(){
+      showToast(t().toastShared);
+    },function(err){
+      if(err && err.name==="AbortError") return; /* user closed the sheet */
+      showToast(t().toastShareFallback);
+      showCopyFallback(text, t().shareBox);
+    });
+  }else{
+    showToast(t().toastShareFallback);
+    showCopyFallback(text, t().shareBox);
+  }
+}
+function downloadOutput(){
+  if(!composeOutput()){ showToast(t().toastEmptyPrompt); return; }
+  var blob = new Blob([fullText()],{type:"text/plain;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "prompt-digital-creator-lab.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  showToast(t().toastDownloaded);
+}
+
+/* ---------- random / reset ---------- */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)].id; }
+function randomize(){
+  var idea = IDEAS[Math.floor(Math.random()*IDEAS.length)];
+  $("subject-input").value = idea.val;
+  $("idea-select").value = "";
+  state.style = pick(TAGS.style);
+  state.lighting = pick(TAGS.lighting);
+  state.camera = pick(TAGS.camera);
+  state.mood = pick(TAGS.mood);
+  state.motion = pick(TAGS.motion);
+  state.ratio = pick(TAGS.ratio);
+  state.quality = ["8k","detailed","color_graded"];
+  renderControls(); updateOutput();
+  showToast(t().toastRandom);
+}
+function resetAll(){
+  $("subject-input").value = "";
+  $("idea-select").value = "";
+  $("preset-name").value = "";
+  $("negative-input").value = DEFAULT_NEGATIVE;
+  $("negative-toggle").checked = true;
+  state.useNegative = true;
+  $("negative-wrap").hidden = false;
+  state.style = null; state.lighting = null; state.camera = null;
+  state.mood = null; state.motion = null;
+  state.ratio = "9:16"; state.quality = [];
+  $("copy-fallback").hidden = true;
+  setMode("image");
+  setFormat("universal");
+  renderControls(); updateOutput();
+  window.scrollTo({top:0,behavior:"smooth"});
+  showToast(t().toastReset);
+}
+
+/* ---------- presets ---------- */
+function renderPresets(){
+  var list = getPresets(), x = t();
+  $("ui-presets-count").textContent = list.length;
+  if(!list.length){
+    $("presets-list").innerHTML = "<p class='empty'>" + escapeHtml(x.emptyPresets) + "</p>";
+    return;
+  }
+  $("presets-list").innerHTML = list.map(function(p){
+    var meta = String(p.config.mode||"image").toUpperCase() + " • " + escapeHtml(p.config.ratio||"9:16");
+    return "<div class='preset'><div style='min-width:0'>" +
+      "<div class='name'>" + escapeHtml(p.name) + "</div>" +
+      "<div class='meta mono'>" + meta + "</div></div>" +
+      "<div class='ops'>" +
+      "<button type='button' class='mini' data-load='" + escapeHtml(p.id) + "'>" + escapeHtml(x.load) + "</button>" +
+      "<button type='button' class='mini del' data-del='" + escapeHtml(p.id) + "' aria-label='" +
+        escapeHtml(x.del) + " " + escapeHtml(p.name) + "'>✕</button>" +
+      "</div></div>";
+  }).join("");
+  Array.prototype.forEach.call($("presets-list").querySelectorAll("[data-load]"),function(btn){
+    btn.addEventListener("click",function(){ loadPreset(btn.getAttribute("data-load")); });
+  });
+  Array.prototype.forEach.call($("presets-list").querySelectorAll("[data-del]"),function(btn){
+    btn.addEventListener("click",function(){ deletePreset(btn.getAttribute("data-del")); });
+  });
+}
+function savePreset(){
+  var name = $("preset-name").value.trim();
+  if(!name){ showToast(t().toastNeedName); $("preset-name").focus(); return; }
+  var list = getPresets();
+  list.unshift({
+    id: String(Date.now()) + "-" + Math.floor(Math.random()*100000),
+    name: name,
+    subject: $("subject-input").value.trim(),
+    negative: $("negative-input").value.trim(),
+    config: {
+      mode:state.mode, format:state.format, style:state.style, lighting:state.lighting,
+      camera:state.camera, mood:state.mood, motion:state.motion, ratio:state.ratio,
+      quality:state.quality.slice(), useNegative:state.useNegative
+    }
+  });
+  var saved = persistPresets(list);
+  $("preset-name").value = "";
+  renderPresets();
+  showToast(saved ? t().toastSaved : t().storageWarn);
+}
+function loadPreset(id){
+  var list = getPresets(), found = null;
+  list.forEach(function(p){ if(p.id===id) found = p; });
+  if(!found) return;
+  var c = found.config;
+  $("subject-input").value = found.subject || "";
+  $("idea-select").value = "";
+  $("negative-input").value = found.negative || DEFAULT_NEGATIVE;
+  state.style = c.style || null; state.lighting = c.lighting || null;
+  state.camera = c.camera || null; state.mood = c.mood || null;
+  state.motion = c.motion || null; state.ratio = c.ratio || "9:16";
+  state.quality = Array.isArray(c.quality) ? c.quality.slice() : [];
+  state.useNegative = c.useNegative !== false;
+  $("negative-toggle").checked = state.useNegative;
+  $("negative-wrap").hidden = !state.useNegative;
+  setMode(c.mode==="video" ? "video" : "image");
+  setFormat(c.format || "universal");
+  renderControls(); updateOutput();
+  showToast(t().toastLoaded);
+}
+function deletePreset(id){
+  persistPresets(getPresets().filter(function(p){ return p.id!==id; }));
+  renderPresets();
+  showToast(t().toastDeleted);
+}
+
+/* ---------- wiring ---------- */
+function setLanguage(lang){
+  state.lang = lang;
+  applyLanguage(); renderControls(); renderPresets(); updateOutput();
+}
+function bindSelect(id,key){
+  $(id).addEventListener("change",function(){
+    state[key] = $(id).value || null;
+    updateOutput();
+  });
+}
+document.addEventListener("DOMContentLoaded",function(){
+  $("subject-input").value = IDEAS[0].val;
+  applyLanguage(); renderControls(); renderPresets(); updateOutput();
+  showStorageWarn();
+
+  $("btn-lang-it").addEventListener("click",function(){ setLanguage("it"); });
+  $("btn-lang-en").addEventListener("click",function(){ setLanguage("en"); });
+  $("mode-image").addEventListener("click",function(){ setMode("image"); });
+  $("mode-video").addEventListener("click",function(){ setMode("video"); });
+  $("btn-random").addEventListener("click",randomize);
+  $("btn-reset-top").addEventListener("click",resetAll);
+  $("btn-reset-bottom").addEventListener("click",resetAll);
+  $("btn-home").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+  $("btn-goto-prompt").addEventListener("click",function(){
+    $("output-panel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("subject-input").addEventListener("input",updateOutput);
+  $("idea-select").addEventListener("change",function(){
+    if($("idea-select").value !== ""){
+      $("subject-input").value = IDEAS[Number($("idea-select").value)].val;
+      updateOutput();
+    }
+  });
+  bindSelect("sel-style","style");
+  bindSelect("sel-lighting","lighting");
+  bindSelect("sel-camera","camera");
+  bindSelect("sel-mood","mood");
+  bindSelect("sel-motion","motion");
+  $("negative-toggle").addEventListener("change",function(){
+    state.useNegative = $("negative-toggle").checked;
+    $("negative-wrap").hidden = !state.useNegative;
+  });
+  $("negative-input").addEventListener("input",function(){});
+  $("fmt-universal").addEventListener("click",function(){ setFormat("universal"); });
+  $("fmt-midjourney").addEventListener("click",function(){ setFormat("midjourney"); });
+  $("fmt-video").addEventListener("click",function(){ setFormat("video"); });
+  $("btn-copy").addEventListener("click",copyMain);
+  $("btn-copy-neg").addEventListener("click",copyNegative);
+  $("btn-share").addEventListener("click",shareOutput);
+  $("btn-download").addEventListener("click",downloadOutput);
+  $("btn-save-preset").addEventListener("click",savePreset);
+  $("preset-name").addEventListener("keydown",function(e){ if(e.key==="Enter") savePreset(); });
+
+  $("btn-guide").addEventListener("click",function(){ $("guide-modal").hidden = false; });
+  $("btn-close-guide").addEventListener("click",function(){ $("guide-modal").hidden = true; });
+  $("btn-close-guide-2").addEventListener("click",function(){ $("guide-modal").hidden = true; });
+  $("guide-modal").addEventListener("click",function(e){
+    if(e.target === $("guide-modal")) $("guide-modal").hidden = true;
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape") $("guide-modal").hidden = true;
+  });
+});
+</script>
+</body>
+</html>
